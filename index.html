@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PyBossa Tutorial: Fake News Detection Task (Step-by-Step)</title>
+  <style>
+    :root{
+      --bg:#f6f7f9; --card:#fff; --text:#111827; --muted:#6b7280;
+      --accent:#7B1113; --accent2:#00573F; --gold:#FFB81C; --border:#e5e7eb;
+      --codebg:#0b1220; --codefg:#e5e7eb;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,"Apple Color Emoji","Segoe UI Emoji";
+      background:var(--bg); color:var(--text); line-height:1.6;
+    }
+    header{
+      background:linear-gradient(135deg,var(--accent2),var(--accent));
+      color:#fff; padding:28px 16px;
+    }
+    .wrap{max-width:980px; margin:0 auto; padding:0 16px;}
+    header h1{margin:0 0 6px 0; font-size:28px;}
+    header p{margin:0; opacity:.92;}
+    main{padding:18px 0 44px;}
+    .card{
+      background:var(--card); border:1px solid var(--border);
+      border-radius:12px; padding:18px; margin:14px 0;
+    }
+    .card h2{margin:0 0 10px 0; font-size:20px; color:var(--accent);}
+    .card h3{margin:14px 0 6px 0; font-size:16px;}
+    .toc{
+      background:var(--card); border:1px solid var(--border);
+      border-radius:12px; padding:14px 16px; margin:18px 0;
+    }
+    .toc h2{
+      margin:0 0 8px 0; font-size:14px; color:var(--muted);
+      text-transform:uppercase; letter-spacing:.08em;
+    }
+    .toc ul{margin:0; padding-left:18px;}
+    .toc a{color:var(--accent2); text-decoration:none;}
+    .toc a:hover{color:var(--accent); text-decoration:underline;}
+    pre{
+      margin:10px 0; background:var(--codebg); color:var(--codefg);
+      border-radius:12px; padding:14px; overflow:auto;
+      border:1px solid rgba(255,255,255,.08);
+      max-width:100%;
+    }
+    pre code{
+      font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono","Courier New",monospace;
+      font-size:13px;
+      white-space:pre-wrap;
+      word-break:break-word;
+    }
+    code.inline{
+      background:#fef2f2; border:1px solid #f3d4d5;
+      padding:2px 6px; border-radius:8px;
+      font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono","Courier New",monospace;
+      font-size:.95em;
+    }
+    .hint{
+      background:#f2faf7; border:1px solid #8abda8; color:#0f172a;
+      border-radius:10px; padding:12px; margin:10px 0;
+    }
+    .warn{
+      background:#fff9ec; border:1px solid var(--gold); color:#7c2d12;
+      border-radius:10px; padding:12px; margin:10px 0;
+    }
+    .grid{display:grid; grid-template-columns:1fr; gap:12px;}
+    @media (min-width: 860px){ .grid{grid-template-columns:1fr 1fr;} }
+    .step1-grid{
+      display:grid;
+      grid-template-columns:1fr;
+      gap:16px;
+      align-items:start;
+    }
+    .step1-grid > *{
+      min-width:0;
+    }
+    @media (min-width: 860px){
+      .step1-grid{
+        grid-template-columns:minmax(280px, 360px) minmax(0, 1fr);
+      }
+    }
+    .step1-box{
+      border:1px solid var(--border);
+      border-radius:12px;
+      padding:14px;
+      background:#fbfdff;
+    }
+    .step1-box h3{ margin-top:0; }
+    .step1-fields{
+      margin:0;
+      padding:0;
+      list-style:none;
+      display:grid;
+      gap:10px;
+    }
+    .step1-fields li{
+      display:grid;
+      grid-template-columns:130px 1fr;
+      gap:8px;
+      align-items:start;
+      padding-bottom:8px;
+      border-bottom:1px dashed var(--border);
+    }
+    .step1-fields li:last-child{
+      border-bottom:0;
+      padding-bottom:0;
+    }
+    .step1-fields .key{
+      font-weight:700;
+      color:var(--muted);
+    }
+    .step1-fields .val{
+      margin:0;
+    }
+    .step-layout{
+      display:grid;
+      grid-template-columns:1fr;
+      gap:16px;
+      align-items:start;
+    }
+    .step-layout > *{
+      min-width:0;
+    }
+    @media (min-width: 860px){
+      .step-layout{
+        grid-template-columns:minmax(280px, 360px) minmax(0, 1fr);
+      }
+    }
+    .step-pane{
+      border:1px solid var(--border);
+      border-radius:12px;
+      padding:14px;
+      background:#fbfdff;
+    }
+    .step-pane > :first-child{ margin-top:0; }
+    .pane-head{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      margin-bottom:8px;
+    }
+    .pane-head h3{
+      margin:0;
+    }
+    .copy-code-btn{
+      border:1px solid var(--accent);
+      background:#fff;
+      color:var(--accent);
+      border-radius:8px;
+      padding:6px 10px;
+      font-size:12px;
+      font-weight:700;
+      cursor:pointer;
+      white-space:nowrap;
+    }
+    .copy-code-btn:hover{
+      background:#fef2f2;
+      border-color:var(--accent);
+    }
+    .pill{
+      display:inline-block; padding:4px 10px; border-radius:999px;
+      border:1px solid var(--gold); background:rgba(255,184,28,.12); color:#fff;
+      font-size:12px; margin-left:8px; vertical-align:middle;
+    }
+    footer{color:var(--muted); padding:18px 0 30px; font-size:14px;}
+  </style>
+</head>
+
+<body>
+  <header>
+    <div class="wrap">
+      <h1>PyBossa Tutorial: Fake News Detection Task <span class="pill">Step-by-Step</span></h1>
+      <p>Create a crowdsourcing project where contributors label 1-paragraph news items as Likely Real, Likely Fake, Misleading, or Unsure.</p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <nav class="toc" aria-label="Table of contents">
+      <h2>Contents</h2>
+      <ul>
+        <li><a href="#introduction">Introduction</a></li>
+        <li><a href="#overview">Project overview</a></li>
+        <li><a href="#step1">Step 1: Create a new project</a></li>
+        <li><a href="#step2">Step 2: Set redundancy (3)</a></li>
+        <li><a href="#step3">Step 3: Prepare CSV data</a></li>
+        <li><a href="#step4">Step 4: Import tasks (CSV)</a></li>
+        <li><a href="#step5">Step 5: Add the Task Presenter (HTML/JS)</a></li>
+        <li><a href="#step6">Step 6: Test the project</a></li>
+        <li><a href="#step7">Step 7: Publish and share</a></li>
+        <li><a href="#step8">Step 8: Export and show initial results</a></li>
+        <li><a href="#tips">Tips and common issues</a></li>
+      </ul>
+    </nav>
+
+    <section class="card" id="introduction">
+      <h2>Introduction</h2>
+      <p>
+        This tutorial guides you through creating a crowdsourcing project using PyBossa to label short news articles for fake news detection.
+        You will learn how to structure tasks, collect multiple independent judgments, and export results for analysis.
+      </p>
+    </section>
+
+    <section class="card" id="overview">
+      <h2>Project overview</h2>
+      <p>
+        In this task, contributors read a short (one-paragraph) news item and label it using one of four options:
+        <strong>Likely Real</strong>, <strong>Likely Fake</strong>, <strong>Misleading / Exaggerated</strong>, or <strong>Unsure</strong>.
+        They also choose a confidence level: <strong>High</strong>, <strong>Medium</strong>, or <strong>Low</strong>.
+      </p>
+      <div class="hint">
+        <strong>Recommended setup:</strong> Redundancy = 3 so each item gets three independent judgments.
+      </div>
+    </section>
+
+    <section class="card" id="step1">
+      <h2>Step 1: Create a new project</h2>
+      <ol>
+        <li>Log in to PyBossa.</li>
+        <li>Go to <strong>My Projects</strong>.</li>
+        <li>Click <strong>Create a New Project</strong>.</li>
+      </ol>
+
+      <div class="step1-grid">
+        <div class="step1-box">
+          <h3>Suggested fields</h3>
+          <ul class="step1-fields">
+            <li>
+              <span class="key">Name</span>
+              <p class="val">Fake News Identification (Demo)</p>
+            </li>
+            <li>
+              <span class="key">Short name</span>
+              <p class="val">fake-news-demo</p>
+            </li>
+            <li>
+              <span class="key">Short description</span>
+              <p class="val">Help label short news items to identify likely fake or misleading content.</p>
+            </li>
+            <li>
+              <span class="key">Webhook</span>
+              <p class="val">Leave blank (optional for later integrations).</p>
+            </li>
+          </ul>
+        </div>
+
+        <div class="step1-box">
+          <div class="pane-head">
+            <h3>Long description (paste this)</h3>
+            <button class="copy-code-btn" type="button">Copy code</button>
+          </div>
+          <pre><code># Fake News Identification
+
+You will read a one-paragraph news item and label it based on credibility.
+
+## What you will do
+- Read the paragraph
+- Choose one label: Likely Real, Likely Fake, Misleading / Exaggerated, or Unsure
+- Choose your confidence level (High, Medium, Low)
+
+## Notes
+Use your best judgment based on plausibility, sourcing cues, and internal consistency. If you are unsure, choose **Unsure**.
+
+Each item will be labeled by **three** contributors to improve reliability.</code></pre>
+        </div>
+      </div>
+
+      <p>Click <strong>Create</strong> to finish creating the project.</p>
+    </section>
+
+    <section class="card" id="step2">
+      <h2>Step 2: Set redundancy (3)</h2>
+      <div class="step-layout">
+        <div class="step-pane">
+          <h3>Actions</h3>
+          <ol>
+            <li>Open your project.</li>
+            <li>Click <strong>Settings</strong>.</li>
+            <li>Set <strong>Redundancy</strong> to <strong>3</strong>.</li>
+            <li>Click <strong>Save</strong>.</li>
+          </ol>
+        </div>
+        <div class="step-pane">
+          <h3>Why this matters</h3>
+          <div class="hint">
+            Redundancy = 3 means each news item needs three independent labels before it is considered complete.
+          </div>
+        </div>
+      </div>
+      <div class="hint">
+        <h3>Why Do We Ask 3 People Per Article?</h3>
+        <p>
+          If only one person labels an article, we do not know if that label is reliable.
+        </p>
+        <p>By collecting three independent responses:</p>
+        <ul>
+          <li>If two agree, we use majority vote.</li>
+          <li>If all three disagree, the article may be ambiguous.</li>
+          <li>Disagreement helps us detect difficult or controversial items.</li>
+        </ul>
+        <p>
+          This helps reduce random mistakes and improves overall reliability.
+        </p>
+        <p>
+          It also teaches an important lesson: truth detection is not always clear-cut.
+        </p>
+      </div>
+    </section>
+
+    <section class="card" id="step3">
+      <h2>Step 3: Prepare CSV data</h2>
+      <div class="step-layout">
+        <div class="step-pane">
+          <h3>Setup</h3>
+          <p>Create a CSV file named <code class="inline">fake_news_articles.csv</code> using UTF-8 encoding.</p>
+          <div class="warn">
+            <strong>CSV rule:</strong> Wrap the news paragraph in double quotes. If the paragraph contains quotation marks, escape them by doubling them.
+          </div>
+        </div>
+
+        <div class="step-pane">
+          <div class="pane-head">
+            <h3>Sample CSV (10 items)</h3>
+            <button class="copy-code-btn" type="button">Copy code</button>
+          </div>
+          <pre><code>id,news
+1,"The Department of Transportation announced that beginning next year, all public buses in Metro Manila will be equipped with free high-speed Wi-Fi funded through a public–private partnership with three major telecommunications providers. Officials said the program aims to improve commuter productivity and reduce mobile data costs for daily passengers."
+2,"A viral social media post claims that drinking two tablespoons of coconut oil every morning can ""detoxify"" the liver within three days and reverse fatty liver disease without medication. The post cites unnamed ""international researchers"" but does not link to any peer-reviewed study."
+3,"The University of the Philippines unveiled a new research initiative focused on climate-resilient agriculture, allocating ₱150 million over five years to develop drought-resistant rice varieties in partnership with regional farming cooperatives."
+4,"An online article circulating this week claims that a newly discovered planet will pass so close to Earth next month that it will disrupt satellite signals and cause a three-day global internet blackout. Astronomers, however, have not issued any official statement confirming such an event."
+5,"The Department of Health reported a moderate increase in seasonal flu cases compared to the same period last year, encouraging vaccination and reminding the public to observe proper hygiene practices during large gatherings and public events."
+6,"A blog post alleges that a secret international agreement requires all Southeast Asian countries to replace physical currency with a single digital coin by 2027. The article references ""classified economic documents"" but provides no official government source or documentation."
+7,"A local government unit announced that it will convert an abandoned warehouse into a community learning hub offering free evening classes in digital literacy, entrepreneurship, and basic coding for out-of-school youth."
+8,"Several influencers shared a claim that placing a smartphone inside a microwave for one minute can instantly recharge its battery to 100 percent due to ""hidden wireless charging features."" Technology experts warn that this action is dangerous and can permanently damage the device."
+9,"The Commission on Elections confirmed that it is testing new ballot-scanning machines designed to reduce vote-counting errors and speed up official results reporting during the next national elections."
+10,"A widely shared article claims that a group of scientists successfully created a pill that allows humans to sleep only one hour per day without any negative health consequences. The story cites ""a confidential European laboratory"" but provides no institutional affiliation or published study."</code></pre>
+        </div>
+      </div>
+      <div class="hint">
+        <h3>How Task Design Affects Results</h3>
+        <p>
+          The way we design a task changes the kind of data we get.
+        </p>
+        <h3>Why one paragraph?</h3>
+        <ul>
+          <li>Keeps the task focused.</li>
+          <li>Reduces overload.</li>
+          <li>Encourages careful reading.</li>
+        </ul>
+        <h3>Why fixed labels instead of free-text answers?</h3>
+        <ul>
+          <li>Easier to analyze.</li>
+          <li>Easier to compare.</li>
+          <li>Easier to turn into training data for machine learning.</li>
+        </ul>
+        <h3>Why include confidence?</h3>
+        <ul>
+          <li>Shows how certain people feel.</li>
+          <li>Helps identify controversial articles.</li>
+          <li>Can be used to improve aggregation.</li>
+        </ul>
+        <p>Task design is not neutral. It shapes the outcome.</p>
+      </div>
+    </section>
+
+    <section class="card" id="step4">
+      <h2>Step 4: Import tasks (CSV)</h2>
+      <div class="step-layout">
+        <div class="step-pane">
+          <h3>Actions</h3>
+          <ol>
+            <li>Open your project.</li>
+            <li>Click <strong>Import Tasks</strong>.</li>
+            <li>Select <strong>Local Drive CSV Spreadsheet</strong> (or the CSV option available in your instance).</li>
+            <li>Upload <code class="inline">fake_news_articles.csv</code>.</li>
+            <li>Confirm mapping (if prompted) and import.</li>
+          </ol>
+        </div>
+        <div class="step-pane">
+          <h3>Expected result</h3>
+          <div class="hint">
+            After import, each row becomes one task. The <code class="inline">news</code> column is what you will display to contributors.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" id="step5">
+      <h2>Step 5: Add the Task Presenter (HTML/JS)</h2>
+      <div class="step-layout">
+        <div class="step-pane">
+          <h3>Actions</h3>
+          <ol>
+            <li>Click <strong>Tasks --> Task Presenter</strong>.</li>
+            <li>Click <strong>Editor</strong>.</li>
+            <li>Replace the content with the template below.</li>
+            <li>Update <code class="inline">pybossa.run('REPLACE_WITH_PROJECT_SHORTNAME')</code> with your project short name.</li>
+            <li>Click <strong>Save</strong>.</li>
+          </ol>
+
+          <div class="hint">
+            <strong>If the news text is blank:</strong> open a task and inspect its data path, then adjust the line that reads the paragraph
+            (try <code class="inline">task.news</code>, <code class="inline">task.info.news</code>, or <code class="inline">task.data.news</code>).
+          </div>
+        </div>
+
+        <div class="step-pane">
+          <div class="pane-head">
+            <h3>Task Presenter code (paste this)</h3>
+            <button class="copy-code-btn" type="button">Copy code</button>
+          </div>
+          <pre><code>&lt;div class="container"&gt;
+
+  &lt;h2&gt;Fake News Identification&lt;/h2&gt;
+
+  &lt;div style="margin:20px 0; padding:15px; background:#f4f6f8; border-radius:6px;"&gt;
+    &lt;strong&gt;News Article (1 paragraph)&lt;/strong&gt;&lt;br&gt;&lt;br&gt;
+    &lt;span id="news_text"&gt;&lt;/span&gt;
+  &lt;/div&gt;
+
+  &lt;p&gt;
+    Read the paragraph and choose the best label. Use your best judgment based on plausibility, sourcing cues, and internal consistency.
+  &lt;/p&gt;
+
+  &lt;div style="margin: 15px 0;"&gt;
+    &lt;label&gt;&lt;input type="radio" name="label" value="Likely Real"&gt; Likely Real&lt;/label&gt;&lt;br&gt;
+    &lt;label&gt;&lt;input type="radio" name="label" value="Likely Fake"&gt; Likely Fake&lt;/label&gt;&lt;br&gt;
+    &lt;label&gt;&lt;input type="radio" name="label" value="Misleading / Exaggerated"&gt; Misleading / Exaggerated&lt;/label&gt;&lt;br&gt;
+    &lt;label&gt;&lt;input type="radio" name="label" value="Unsure"&gt; Unsure&lt;/label&gt;
+  &lt;/div&gt;
+
+  &lt;div style="margin: 15px 0;"&gt;
+    &lt;strong&gt;Confidence&lt;/strong&gt;&lt;br&gt;
+    &lt;label&gt;&lt;input type="radio" name="confidence" value="High"&gt; High&lt;/label&gt;&lt;br&gt;
+    &lt;label&gt;&lt;input type="radio" name="confidence" value="Medium"&gt; Medium&lt;/label&gt;&lt;br&gt;
+    &lt;label&gt;&lt;input type="radio" name="confidence" value="Low"&gt; Low&lt;/label&gt;
+  &lt;/div&gt;
+
+  &lt;button id="submitBtn" class="btn btn-primary" disabled&gt;Submit&lt;/button&gt;
+  &lt;p id="msg" style="margin-top:10px;"&gt;&lt;/p&gt;
+
+&lt;/div&gt;
+
+&lt;script type="text/javascript"&gt;
+(function() {
+
+  function clearForm() {
+    document.querySelectorAll('input[name="label"]').forEach(function(el) { el.checked = false; });
+    document.querySelectorAll('input[name="confidence"]').forEach(function(el) { el.checked = false; });
+    document.getElementById('submitBtn').disabled = true;
+    document.getElementById('msg').textContent = '';
+  }
+
+  function getChecked(name) {
+    var el = document.querySelector('input[name="' + name + '"]:checked');
+    return el ? el.value : null;
+  }
+
+  function enableIfReady() {
+    var label = getChecked('label');
+    var conf = getChecked('confidence');
+    document.getElementById('submitBtn').disabled = !(label &amp;&amp; conf);
+  }
+
+  document.addEventListener('change', function(e) {
+    if (e.target &amp;&amp; (e.target.name === 'label' || e.target.name === 'confidence')) {
+      enableIfReady();
+    }
+  });
+
+  pybossa.taskLoaded(function(task, deferred) {
+    deferred.resolve(task);
+  });
+
+  pybossa.presentTask(function(task, deferred) {
+    clearForm();
+
+    // Read the article text from common locations (CSV import varies by deployment)
+    var news = task.news ||
+               (task.info &amp;&amp; task.info.news) ||
+               (task.data &amp;&amp; task.data.news) ||
+               '';
+
+    document.getElementById('news_text').textContent = news;
+
+    document.getElementById('submitBtn').onclick = function() {
+      var label = getChecked('label');
+      var conf = getChecked('confidence');
+
+      if (!label || !conf) {
+        document.getElementById('msg').textContent = 'Please select a label and confidence.';
+        return;
+      }
+
+      var answer = { label: label, confidence: conf };
+
+      pybossa.saveTask(task.id, answer).done(function() {
+        deferred.resolve();
+      });
+    };
+  });
+
+  // Replace with your project short name (URL slug), e.g. 'fake-news-demo'
+  pybossa.run('REPLACE_WITH_PROJECT_SHORTNAME');
+
+})();
+&lt;/script&gt;</code></pre>
+        </div>
+      </div>
+      <div class="hint">
+        <h3>Humans and AI Working Together</h3>
+        <p>This project demonstrates something important:</p>
+        <p>AI systems often depend on human-labeled data.</p>
+        <p>The process looks like this:</p>
+        <ol>
+          <li>Humans read and label articles.</li>
+          <li>The system stores the labels.</li>
+          <li>We combine the labels.</li>
+          <li>The cleaned dataset can train a machine learning model.</li>
+        </ol>
+        <p>Without labeled data, AI cannot learn.</p>
+        <p>In this sense, humans are part of the AI pipeline.</p>
+      </div>
+    </section>
+
+    <section class="card" id="step6">
+      <h2>Step 6: Test the project</h2>
+      <div class="step-layout">
+        <div class="step-pane">
+          <h3>Actions</h3>
+          <ol>
+            <li>Click <strong>Browse</strong> to confirm tasks are loaded.</li>
+            <li>Click <strong>Contribute</strong> and submit labels for 2 to 3 items.</li>
+            <li>Return to <strong>Tasks</strong> to see progress (e.g., “1 of 3”, “2 of 3”).</li>
+          </ol>
+        </div>
+        <div class="step-pane">
+          <h3>What to show in demo</h3>
+          <div class="hint">
+            The <strong>Tasks</strong> page with progress bars is the best “status” page to show to anonymous contributors during a demo.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" id="step7">
+      <h2>Step 7: Publish and share</h2>
+      <div class="step-layout">
+        <div class="step-pane">
+          <h3>Actions</h3>
+          <ol>
+            <li>If the project is in draft mode, click the draft completion button (for example, “Draft project, complete it!”).</li>
+            <li>Set the project visibility to <strong>Public</strong> if appropriate.</li>
+            <li>Publish.</li>
+            <li>Share the project link with contributors.</li>
+          </ol>
+        </div>
+        <div class="step-pane">
+          <h3>Reminder</h3>
+          <div class="warn">
+            <strong>Privacy reminder:</strong> Use synthetic or anonymized paragraphs for demos. Avoid real personal data.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" id="step8">
+      <h2>Step 8: Export and show initial results</h2>
+      <div class="step-layout">
+        <div class="step-pane">
+          <h3>Actions</h3>
+          <ol>
+            <li>Click <strong>Export Tasks</strong> (or “Download partial results”).</li>
+            <li>Download the CSV that contains submitted answers.</li>
+            <li>In Excel, create a pivot table counting each label to show the distribution.</li>
+          </ol>
+        </div>
+        <div class="step-pane">
+          <h3>Quick demo angle</h3>
+          <div class="hint">
+            For a quick demo result, show how redundancy works: one paragraph has three independent labels, then you apply majority vote.
+          </div>
+        </div>
+      </div>
+      <div class="hint">
+        <h3>What Can We Learn From the Results?</h3>
+        <p>After collecting labels, we can analyze:</p>
+        <ul>
+          <li>How many articles were labeled fake.</li>
+          <li>How often students agree.</li>
+          <li>Which articles caused disagreement.</li>
+          <li>Whether high-confidence answers align more often.</li>
+        </ul>
+        <p>Disagreement is interesting.</p>
+        <p>If many students disagree about an article, it may mean:</p>
+        <ul>
+          <li>The article is ambiguous.</li>
+          <li>It mixes true and misleading claims.</li>
+          <li>It triggers personal interpretation.</li>
+        </ul>
+        <p>Fake news detection is not always binary.</p>
+      </div>
+    </section>
+
+    <section class="card" id="tips">
+      <h2>Tips and common issues</h2>
+
+      <h3>CSV import does not accept JSON</h3>
+      <p>Many PyBossa installations only enable CSV import in the UI. CSV is fine for this task.</p>
+
+      <h3>Text shows weird characters (₱, curly quotes)</h3>
+      <p>Save the CSV as UTF-8. If needed, replace curly quotes with straight quotes.</p>
+
+      <h3>Statistics page is empty</h3>
+      <p>Some deployments require background worker services (and Redis) for statistics. The Tasks progress page still reflects real completion.</p>
+
+      <div class="hint">
+        <strong>Recommended labels for analysis:</strong> Likely Real, Likely Fake, Misleading / Exaggerated, Unsure.
+        Use redundancy = 3 for agreement and majority vote.
+      </div>
+    </section>
+
+    <footer>
+      <p>Internal tutorial template. Customize labels, instructions, and datasets as needed for your next crowdsourcing project.</p>
+    </footer>
+  </main>
+  <script>
+    (function () {
+      function copyText(text) {
+        if (navigator.clipboard && window.isSecureContext) {
+          return navigator.clipboard.writeText(text);
+        }
+        return new Promise(function (resolve, reject) {
+          var ta = document.createElement("textarea");
+          ta.value = text;
+          ta.setAttribute("readonly", "");
+          ta.style.position = "absolute";
+          ta.style.left = "-9999px";
+          document.body.appendChild(ta);
+          ta.select();
+          try {
+            document.execCommand("copy");
+            document.body.removeChild(ta);
+            resolve();
+          } catch (err) {
+            document.body.removeChild(ta);
+            reject(err);
+          }
+        });
+      }
+
+      document.querySelectorAll(".copy-code-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var container = btn.closest(".step-pane, .step1-box");
+          var codeEl = container ? container.querySelector("pre code") : null;
+          if (!codeEl) return;
+
+          var original = btn.textContent;
+          copyText(codeEl.textContent).then(function () {
+            btn.textContent = "Copied";
+            window.setTimeout(function () { btn.textContent = original; }, 1200);
+          }).catch(function () {
+            btn.textContent = "Copy failed";
+            window.setTimeout(function () { btn.textContent = original; }, 1400);
+          });
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
